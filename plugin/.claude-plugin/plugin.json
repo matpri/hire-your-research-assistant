@@ -1,0 +1,18 @@
+{
+  "name": "hire-your-research-assistant",
+  "displayName": "hire-your-research-assistant",
+  "description": "Research a topic and get an Excel workbook where every number and finding has its source and the exact passage, checked twice, plus an HTML report",
+  "version": "0.1.0",
+  "author": {
+    "name": "Matteo Giacomo Prina"
+  },
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "evidence",
+    "literature review",
+    "data collection",
+    "sources",
+    "verification"
+  ]
+}

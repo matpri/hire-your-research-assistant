@@ -1,0 +1,8 @@
+{
+  "scope": {"geography": "EU", "period": "2025-2045"},
+  "source_modes": ["folder"],
+  "sub_questions": [
+    {"id": "Q1", "text": "How does the market value factor of utility-scale PV change as the renewable share rises?"},
+    {"id": "Q2", "text": "Why does PV lose more market value than wind?"}
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {"sq": "Q1", "kind": "value", "item": "Market value factor of utility-scale PV",
+   "value": 94, "unit": "%", "period": "2025", "geography": "EU", "scope": "scenario O45-Strom",
+   "quantity_key": "pv_market_value_factor.eu.2025", "source": "S1",
+   "excerpt": "While it declines from 94% in 2025 to 54% in 2045 for utility-scale PV, it remains on a very high level above 90% for wind onshore."},
+  {"sq": "Q1", "kind": "value", "item": "Market value factor of utility-scale PV",
+   "value": 54, "unit": "%", "period": "2045", "geography": "EU", "scope": "scenario O45-Strom",
+   "quantity_key": "pv_market_value_factor.eu.2045", "source": "S1",
+   "excerpt": "While it declines from 94% in 2025 to 54% in 2045 for utility-scale PV, it remains on a very high level above 90% for wind onshore."},
+  {"sq": "Q1", "kind": "derived", "item": "Fall in PV market value factor, 2025 to 2045",
+   "calc": "E1 - E2", "unit": "percentage points"},
+  {"sq": "Q2", "kind": "text", "item": "Why PV loses more market value than wind",
+   "statement": "PV plants produce at the same time, so their output is concentrated in hours when prices are already low.",
+   "source": "S1",
+   "excerpt": "experience stronger market value erosion than other renewable technologies due to their highly correlated production profiles and the resulting concentration of generation in hours with already low prices"}
+]

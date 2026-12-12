@@ -1,0 +1,11 @@
+{
+  "storyline": [
+    {
+      "headline": "Solar loses almost half of its market value by 2045",
+      "text": "In the scenario analysed, the market value factor of utility-scale PV falls from {{E1}} in 2025 to {{E2}} in 2045, a drop of {{E3}}. This comes from one scenario in one report.\n\nThe report explains it by timing: solar plants all produce in the same hours.",
+      "evidence": ["E1", "E2", "E3", "E4"],
+      "chart": {"title": "Market value factor of utility-scale PV", "evidence": ["E1", "E2"], "label_by": "period"}
+    }
+  ],
+  "gaps": ["Only one scenario was found; no values from other studies to compare with."]
+}

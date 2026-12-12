@@ -1,0 +1,6 @@
+[
+  {"id": "E1", "value_correct": "yes", "supported": "yes", "relevant": "yes", "tier_ok": "yes", "note": ""},
+  {"id": "E2", "value_correct": "yes", "supported": "yes", "relevant": "yes", "tier_ok": "yes", "note": ""},
+  {"id": "E3", "value_correct": "yes", "supported": "yes", "relevant": "yes", "tier_ok": "yes", "note": ""},
+  {"id": "E4", "value_correct": "na", "supported": "yes", "relevant": "yes", "tier_ok": "yes", "note": ""}
+]

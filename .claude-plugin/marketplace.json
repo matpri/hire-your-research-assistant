@@ -1,0 +1,14 @@
+{
+  "name": "hire-your-research-assistant",
+  "owner": {
+    "name": "Matteo Giacomo Prina"
+  },
+  "description": "Evidence you can check: data collection and literature review with a source and a quoted passage for every row",
+  "plugins": [
+    {
+      "name": "hire-your-research-assistant",
+      "source": "./plugin",
+      "description": "Research a topic and get an Excel workbook where every number and finding has its source and the exact passage, checked twice, plus an HTML report"
+    }
+  ]
+}
