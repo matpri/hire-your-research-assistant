@@ -20,14 +20,25 @@ This plugin is inspired by [hire-your-mck](https://github.com/brianlee0113/hire-
 
 ## Install
 
-In Claude Code:
+From a terminal:
+
+```
+claude plugin marketplace add matpri/hire-your-research-assistant
+claude plugin install hire-your-research-assistant@hire-your-research-assistant
+```
+
+Or inside Claude Code:
 
 ```
 /plugin marketplace add matpri/hire-your-research-assistant
 /plugin install hire-your-research-assistant@hire-your-research-assistant
 ```
 
-Restart Claude Code. The scripts need Python 3.9 or later with `openpyxl` and `pymupdf`; the assistant installs them on first use if they are missing (`pip install openpyxl pymupdf`).
+Or just ask Claude Code: "Install github.com/matpri/hire-your-research-assistant".
+
+Restart Claude Code afterwards so it picks up the skill and the verifier agent. To update later, run `claude plugin marketplace update hire-your-research-assistant` and then `claude plugin update hire-your-research-assistant@hire-your-research-assistant`.
+
+The scripts need Python 3.9 or later with `openpyxl` and `pymupdf`; the assistant installs them on first use if they are missing (`pip install openpyxl pymupdf`).
 
 Start it with the slash command, or just describe the task: requests such as "collect data on ..." or "prepare the material for a review of ..." load the skill on their own.
 
