@@ -23,8 +23,13 @@ for _s in (sys.stdout, sys.stderr):
 
 
 def read_json(path):
-    with open(path, encoding="utf-8-sig") as f:
-        return json.load(f)
+    if not os.path.isfile(path):
+        raise HyraError(f"file not found: {path}")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return json.load(f)
+    except json.JSONDecodeError as e:
+        raise HyraError(f"{path} is not valid JSON: {e}")
 
 
 def slug(text):
@@ -37,6 +42,7 @@ def cmd_init(a):
     if os.path.exists(path):
         raise HyraError(f"{path} already exists")
     save(path, new_research(a.title, a.question, a.mode))
+    os.makedirs(os.path.join(a.dir, "work"), exist_ok=True)
     print(f"created {path}")
 
 
@@ -264,10 +270,15 @@ def cmd_build(a):
             print(f"ERROR: {e}")
         raise HyraError("not ready to build. Fix the errors above, or use --draft for a clearly marked draft")
     folder = os.path.dirname(os.path.abspath(a.research))
-    name = slug(d["meta"]["title"]) + ("-DRAFT" if a.draft and err else "")
+    is_draft = bool(a.draft and err)
+    if is_draft:
+        # only the final, verified outputs live next to research.json; drafts go to work/
+        folder = os.path.join(folder, "work")
+        os.makedirs(folder, exist_ok=True)
+    name = slug(d["meta"]["title"]) + ("-DRAFT" if is_draft else "")
     xlsx, page = os.path.join(folder, name + ".xlsx"), os.path.join(folder, name + ".html")
     sm = outputs.build_xlsx(d, xlsx)
-    omitted = outputs.build_html(d, page, os.path.basename(xlsx), draft=bool(a.draft and err))
+    omitted = outputs.build_html(d, page, os.path.basename(xlsx), draft=is_draft)
     for w in warn:
         print(f"warning: {w}")
     for h in omitted:
@@ -339,7 +350,7 @@ def main(argv=None):
     add("status", cmd_status, "counts and the reason for every row that is not verified")
 
     s = add("build", cmd_build, "write the Excel workbook and the HTML report")
-    s.add_argument("--draft", action="store_true", help="build even if checks fail; outputs are marked DRAFT")
+    s.add_argument("--draft", action="store_true", help="build even if checks fail; outputs are marked DRAFT and written to work/")
 
     a = p.parse_args(argv)
     try:

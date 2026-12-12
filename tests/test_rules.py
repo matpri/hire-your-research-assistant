@@ -102,6 +102,11 @@ class Rules(unittest.TestCase):
         self.assertIn(1250.0, numbers_in("reached 1.250 MW"))
         self.assertIn(1250.0, numbers_in("reached 1 250 MW"))
         self.assertIn(3.4, numbers_in("3,4 GWh"))
+        # a row of separate numbers must not be glued into one
+        row = numbers_in("837 379 2.759 4.896 Ante 2015")
+        for v in (837.0, 379.0, 2759.0, 4896.0):
+            self.assertIn(v, row)
+        self.assertTrue(value_in_text(159, "C ≤ 5 kWh 49.283 159 219"))
         self.assertTrue(value_in_text(1234567.8, "1.234.567,8 euro"))
         self.assertFalse(value_in_text(54, "from 94% in 2025"))
 
@@ -223,6 +228,27 @@ class Rules(unittest.TestCase):
         import openpyxl
         ws = openpyxl.load_workbook(os.path.join(d, "out.xlsx"))["Evidence"]
         self.assertEqual([ws.cell(r, 2).value for r in (2, 3)], ["Verified", "Failed"])   # failed rows stay in Excel
+
+    def test_workbook_opens_without_excel_repair(self):
+        """Every sheet must be one Excel accepts as it is: no selection pointing at a pane that
+        does not exist, and a filter that covers exactly the data (header row included)."""
+        import re
+        import zipfile
+        self.add()
+        self.data["gaps"] = ["Nothing for 2015."]
+        out = os.path.join(self.tmp.name, "out.xlsx")
+        outputs.build_xlsx(self.data, out)
+        with zipfile.ZipFile(out) as z:
+            sheets = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))
+            self.assertTrue(sheets)
+            for n in sheets:
+                x = z.read(n).decode("utf-8")
+                panes = set(re.findall(r'<pane [^>]*activePane="(\w+)"', x))
+                for sel in re.findall(r'<selection [^>]*pane="(\w+)"', x):
+                    self.assertIn(sel, panes, f"{n}: selection on pane '{sel}' that does not exist")
+                dim = re.search(r'<dimension ref="([^"]+)"', x).group(1)
+                for ref in re.findall(r'<autoFilter ref="([^"]+)"', x):
+                    self.assertEqual(ref, dim, f"{n}: filter range {ref} differs from the data {dim}")
 
     def test_packet_hides_the_researchers_notes(self):
         self.add(note="I think this is the best figure")

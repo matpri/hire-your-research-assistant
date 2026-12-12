@@ -22,7 +22,7 @@ All commands: `python <skill dir>/scripts/hyra.py <command> <research.json> ...`
 | `packet <r> --out packet.json [--only ...] [--failed]` | Writes the packet for the independent verifier. |
 | `apply-verdicts <r> --file verdicts.json` | Stores the verifier's verdicts and prints the status. |
 | `status <r>` | Counts, and the reason for every row that is not verified. |
-| `build <r> [--draft]` | Writes `<title>.xlsx` and `<title>.html` next to `research.json`. |
+| `build <r> [--draft]` | Writes `<title>.xlsx` and `<title>.html` next to `research.json`. With `--draft`, while checks still fail, writes `<title>-DRAFT.xlsx` and `<title>-DRAFT.html` to `work/` instead, so that only final outputs sit next to `research.json`. |
 
 ## plan.json
 
@@ -46,7 +46,7 @@ All commands: `python <skill dir>/scripts/hyra.py <command> <research.json> ...`
  "tier": "primary_data"}
 ```
 
-`authors` is a list of names. Tiers: `primary_data`, `peer_reviewed`, `official_report`, `grey_literature`, `news`, `secondary`. A `news` or `secondary` source needs `original` (the id of the original source, added separately) or `original_note` (why the original could not be found).
+`authors` is a list of names. When the author is an organisation, give its name as the only author and make sure the same name appears in `publisher`: the citation then keeps the whole name ("Terna (2026)"). Tiers: `primary_data`, `peer_reviewed`, `official_report`, `grey_literature`, `news`, `secondary`. A `news` or `secondary` source needs `original` (the id of the original source, added separately) or `original_note` (why the original could not be found).
 
 ## What the scripts keep for you
 

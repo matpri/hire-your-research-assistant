@@ -205,7 +205,9 @@ def add_evidence(path, data, rows):
                 raise HyraError("do not set 'id' when adding; use update-evidence to change a row")
             row = dict(row)
             _check_row(path, data, row)
-            row["id"] = next_id(data["evidence"], "E")
+            # ids of dropped rows are never given out again: a verdict or a storyline that still
+            # names an old id must not silently point at a different row
+            row["id"] = next_id(data["evidence"] + [{"id": x} for x in data.get("retired_ids", [])], "E")
             row["added"] = now()
             data["evidence"].append(row)
             added.append(row["id"])
@@ -240,6 +242,7 @@ def drop_evidence(data, ids):
         if users:
             raise HyraError(f"{id_} is used by derived row(s) {', '.join(users)}")
         data["evidence"].remove(row)
+        data.setdefault("retired_ids", []).append(id_)
 
 
 # ------------------------------------------------------------------ status and conflicts

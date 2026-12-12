@@ -18,7 +18,10 @@ def cite(src):
     if isinstance(a, str):
         a = [x.strip() for x in re.split(r";|, (?=[A-Z][a-z])", a) if x.strip()]
     who = ""
-    if a:
+    pub = (src.get("publisher") or "").lower()
+    if a and len(a) == 1 and pub and (a[0].lower() in pub or pub in a[0].lower()):
+        who = a[0]                      # an organisation as author: keep the whole name
+    elif a:
         who = _surname(a[0]) + (" et al." if len(a) > 2 else f" and {_surname(a[1])}" if len(a) == 2 else "")
     who = who or src.get("publisher") or (src.get("title") or src["id"])[:40]
     return f"{who} ({src['year']})" if src.get("year") else who
@@ -50,6 +53,17 @@ def location(row):
     if row.get("location"):
         parts.append(str(row["location"]))
     return ", ".join(parts)
+
+
+def _disp(row):
+    """Value as shown in the report: a derived value is rounded to 3 significant digits
+    (94.7025 -> 94.7); a value taken from a source is shown as the source writes it."""
+    v = row.get("value")
+    if row.get("kind") == "derived" and isinstance(v, float) and not v.is_integer() and abs(v) < 1000:
+        return float(f"{v:.3g}")
+    if row.get("kind") == "derived" and isinstance(v, float):
+        return float(round(v))
+    return v
 
 
 def vu(value, unit):
@@ -131,11 +145,18 @@ def build_xlsx(data, out):
         info.append((f"Sub-question {q['id']}", q["text"]))
     for g in data.get("gaps", []):
         info.append(("Gap", g))
-    ws = sheet("Read me", ["", ""], [34, 120], info, first=True)
-    ws.delete_rows(1)
-    ws.freeze_panes = None
+    # Written by hand, not with sheet(): a label/text list has no header row, so no filter and no
+    # frozen pane. (Adding them and removing them afterwards leaves a stale filter range and a
+    # selection that points at a pane that no longer exists, which Excel "repairs" on opening.)
+    ws = wb.active
+    ws.title = "Read me"
+    for r in info:
+        ws.append(["" if v is None else v for v in r])
+    ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 34, 120
     for row in ws.iter_rows():
         row[0].font = Font(bold=True)
+        for c in row:
+            c.alignment = wrap
 
     # --- Evidence
     head = ["ID", "Status", "Why", "Sub-question", "Type", "Item", "Value", "Unit", "Period", "Geography", "Scope",
@@ -261,8 +282,8 @@ def _chart(title, rows, labels, unit):
         lab = lab if len(lab) <= 30 else lab[:29] + "…"
         g.append(f'<text class="lab" x="{L - 10}" y="{y + bh / 2 + 4}" text-anchor="end">{esc(lab)}</text>'
                  f'<path class="bar" d="M{L} {y}h{w - 4}q4 0 4 4v{bh - 8}q0 4 -4 4h-{w - 4}z"><title>{esc(lab)}: '
-                 f'{esc(vu(r["value"], unit))} ({esc(r["id"])})</title></path>'
-                 f'<text class="val" x="{L + w + 8}" y="{y + bh / 2 + 4}">{esc(vu(r["value"], unit))}</text>')
+                 f'{esc(vu(_disp(r), unit))} ({esc(r["id"])})</title></path>'
+                 f'<text class="val" x="{L + w + 8}" y="{y + bh / 2 + 4}">{esc(vu(_disp(r), unit))}</text>')
     return (f'<div class="card"><h3>{esc(title)}</h3><p class="sub">{esc(unit)} · every bar is a verified row in the '
             f'table below</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}">{"".join(g)}</svg></div>')
 
@@ -283,7 +304,7 @@ def build_html(data, out, xlsx_name, draft=False):
     def fill(text, ids):
         def sub(m):
             e = ev[m.group(1)]
-            val = fmt_value(e["value"]) if m.group(2) else vu(e["value"], e.get("unit"))
+            val = fmt_value(_disp(e)) if m.group(2) else vu(_disp(e), e.get("unit"))
             r = ref(e["source"]) if e.get("source") else ""
             return f'<strong class="v">{esc(val.strip())}</strong>{r}'
         return ops.PLACEHOLDER.sub(sub, esc(text))
@@ -313,7 +334,7 @@ def build_html(data, out, xlsx_name, draft=False):
             e = ev[i]
             s = src_by.get(e.get("source"))
             what = esc(e["item"]) + (f'<br><span style="color:var(--muted)">{esc(e["statement"])}</span>' if e.get("statement") else "")
-            val = esc(vu(e["value"], e.get("unit"))) if isinstance(e.get("value"), (int, float)) else ""
+            val = esc(vu(_disp(e), e.get("unit"))) if isinstance(e.get("value"), (int, float)) else ""
             ctx = ", ".join(str(x) for x in (e.get("geography"), e.get("period")) if x)
             if s:
                 proof = (f'{esc(cite(s))}{ref(s["id"])} <span class="badge tier">{esc(TIER_LABEL.get(s.get("tier"), ""))}</span>'
@@ -332,7 +353,7 @@ def build_html(data, out, xlsx_name, draft=False):
     if conf:
         trs = []
         for c in conf:
-            vals = "<br>".join(f'{esc(vu(r["value"], r.get("unit")))} · '
+            vals = "<br>".join(f'{esc(vu(_disp(r), r.get("unit")))} · '
                                f'{esc(cite(src_by[r["source"]]) if r.get("source") else "calculated")}'
                                f'{ref(r["source"]) if r.get("source") else ""} ({esc(r["id"])})'
                                for r in c["rows"] if draft or stat[r["id"]] == "verified")

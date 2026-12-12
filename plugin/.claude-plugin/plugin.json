@@ -1,10 +1,12 @@
 {
   "name": "hire-your-research-assistant",
   "description": "Research a topic and get an Excel workbook where every number and finding has its source and the exact passage, checked twice, plus an HTML report",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Matteo Giacomo Prina"
   },
+  "homepage": "https://github.com/matpri/hire-your-research-assistant",
+  "repository": "https://github.com/matpri/hire-your-research-assistant",
   "license": "MIT",
   "keywords": [
     "research",

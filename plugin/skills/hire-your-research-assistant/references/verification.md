@@ -81,4 +81,4 @@ A row that fails a second time stays failed. Do not try a third wording. Leave i
 
 ## If no separate agent can be started
 
-Do not verify the rows yourself and do not write a verdict file. Run `build --draft`: both outputs are marked DRAFT and show each row's status. Tell the user that the script check ran and the independent check did not.
+Do not verify the rows yourself and do not write a verdict file. Run `build --draft`: both outputs are marked DRAFT, show each row's status and are written to `work/`. Tell the user that the script check ran and the independent check did not.

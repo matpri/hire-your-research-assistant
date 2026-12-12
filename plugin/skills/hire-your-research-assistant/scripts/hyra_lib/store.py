@@ -187,7 +187,15 @@ _NUM = re.compile(r"\d{1,3}(?:[   ']\d{3})+(?:[.,]\d+)?|\d[\d.,]*\d|\d")
 def numbers_in(text):
     """Every value a number written in `text` could mean (1,234 -> 1234 and 1.234)."""
     out = set()
+    toks = []
     for tok in _NUM.findall(norm(text)):
+        toks.append(tok)
+        parts = re.split(r"[   ']", tok)
+        if len(parts) > 1:
+            # "837 379 2.759" can be one number with spaces as thousands separators or a
+            # row of separate numbers (tables, chart labels): accept both readings
+            toks.extend(x for part in parts for x in _NUM.findall(part))
+    for tok in toks:
         tok = re.sub(r"[   ']", "", tok).rstrip(".,")
         cands = set()
         has_c, has_d = "," in tok, "." in tok
